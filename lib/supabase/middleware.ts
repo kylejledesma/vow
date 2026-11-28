@@ -27,7 +27,13 @@ export async function updateSession(request: NextRequest) {
 
   // Refreshes the auth token if needed; required so Server Components can
   // read a valid session. Keep this call even if you don't branch on the user.
-  await supabase.auth.getUser();
+  // Swallow failures (e.g. Supabase unreachable) so a backend blip degrades
+  // to "unauthenticated" instead of 500ing every request.
+  try {
+    await supabase.auth.getUser();
+  } catch (error) {
+    console.error("Failed to refresh Supabase session in middleware", error);
+  }
 
   return response;
 }
