@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+:root {
+  /* Design tokens — see Design system in the build prompt.
+     --accent and --bg are overridden per-wedding at runtime (Settings > Wedding colors);
+     these are the Sage garden defaults. */
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --ink: #1c1b1a;
+  --ink-2: #4a463f;
+  --muted: #6b665e;
+  --line: #e8e4dd;
+  --line-strong: #d9d4cb;
+  --segment: #efebe4;
+  --accent: #2f5d50;
+  --accent-tint: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-ink: #ffffff;
+
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-instrument-serif);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-segment: var(--segment);
+  --color-accent: var(--accent);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-ink: var(--accent-ink);
+
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* Center the app shell in a fixed column on wide screens, per Design system > Layout. */
+.app-shell {
+  max-width: 480px;
+  margin-inline: auto;
+  min-height: 100dvh;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Minimum touch target, per Accessibility (excludes checkboxes/radios, sized separately). */
+button,
+a,
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  min-height: 44px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
