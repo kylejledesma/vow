@@ -1,17 +1,13 @@
 import { test, expect } from "@playwright/test";
 
-test("redirects to Home and shows the five-tab bar", async ({ page }) => {
+test("unauthenticated visitors are sent to sign in", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveURL(/\/home$/);
-  const nav = page.getByRole("navigation", { name: "Primary" });
-  for (const tab of ["Home", "Chat", "Schedule", "Tasks", "More"]) {
-    await expect(nav.getByRole("link", { name: tab })).toBeVisible();
-  }
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "Vow" })).toBeVisible();
+  await expect(page.getByLabel("Email")).toBeVisible();
 });
 
-test("More links to People, Venue, Music and Settings", async ({ page }) => {
-  await page.goto("/more");
-  for (const label of ["People", "Venue", "Music", "Settings"]) {
-    await expect(page.getByRole("link", { name: new RegExp(label) })).toBeVisible();
-  }
+test("an invalid invite link shows an error, not a crash", async ({ page }) => {
+  await page.goto("/join/not-a-real-token");
+  await expect(page.getByText(/invite/i)).toBeVisible();
 });

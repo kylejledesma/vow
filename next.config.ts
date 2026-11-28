@@ -2,8 +2,10 @@ import type { NextConfig } from "next";
 import withSerwistInit from "@serwist/next";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Off: nearly every screen is per-user/role-filtered data (chat, schedule,
+  // announcements, tasks), so there's nothing here that benefits from static
+  // caching, and cacheComponents forces every dynamic read into a Suspense
+  // boundary for no payoff.
   turbopack: {
     rules: {
       "*.css": {

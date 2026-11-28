@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "vow-dev",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeExecutable": "/bin/bash",
+      "runtimeArgs": ["-ic", "npm run dev"],
       "port": 3000
     }
   ]
