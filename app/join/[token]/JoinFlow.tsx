@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { subscribeToPush } from "@/lib/push-client";
 
 type Preview = {
   weddingName: string;
@@ -70,6 +71,12 @@ export function JoinFlow({ token, preview }: { token: string; preview: Preview }
       setStatus("error");
       setError(redeemError.message);
       return;
+    }
+
+    if (notifsOn) {
+      // Best-effort: push is one of several notification channels, never a
+      // blocker to finishing the join.
+      subscribeToPush().catch((err) => console.error("Push subscription failed", err));
     }
 
     router.push("/home");
