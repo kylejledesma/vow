@@ -9,5 +9,5 @@ test("unauthenticated visitors are sent to sign in", async ({ page }) => {
 
 test("an invalid invite link shows an error, not a crash", async ({ page }) => {
   await page.goto("/join/not-a-real-token");
-  await expect(page.getByText(/invite/i)).toBeVisible();
+  await expect(page.getByText("This invite isn't valid")).toBeVisible();
 });
