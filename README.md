@@ -59,18 +59,31 @@ Open http://localhost:3000 — it redirects to `/home`.
 ```
 app/
   (app)/          five-tab shell: home, chat, schedule, tasks, more/*
+                  (gated: redirects to /login or /onboarding/wedding if not
+                  signed in / not yet a member — see (app)/layout.tsx)
+  login/          couple & planner email magic-link sign-in
+  onboarding/     wedding creation (first-time admin, after sign-in)
+  join/[token]/   four-step invite onboarding → anonymous sign-in → /home
+  auth/callback/  magic-link redirect target
+  api/push/       subscribe + notify routes for Web Push
   sw.ts           service worker source (built by Serwist into public/sw.js)
 components/
 lib/
-  supabase/       browser/server/middleware Supabase clients
+  supabase/       browser/server/middleware/admin (service-role) clients
+  auth.ts         getCurrentMember() — session + members row, fails closed
+  push.ts         server-side VAPID push sending
+  push-client.ts  client-side push subscription registration
   nav.ts          tab-bar active-route logic
 supabase/
-  migrations/     schema (0001) and RLS policies (0002)
+  migrations/     schema (0001), RLS (0002), invite/wedding RPCs (0003),
+                  realtime publication (0004)
   seed.sql        sample wedding, run after every `db reset`
-  tests/database/ pgTAP tests
+  tests/database/ pgTAP tests, including cross-team RLS denial proofs
 tests/
   unit/           Vitest
-  e2e/            Playwright
+  e2e/            Playwright (public-route smoke tests only in Phase 1;
+                  full authenticated flows are Phase 4 scope per the build
+                  prompt)
 ```
 
 ## Security model
@@ -86,7 +99,39 @@ for the policies and the helper functions they're built on
 ## Environment variables
 
 See `.env.example`. Secrets are never committed; `.env*` is gitignored
-except `.env.example`.
+except `.env.example`. Generate VAPID keys for Web Push with
+`npx web-push generate-vapid-keys` — set the public one as both
+`VAPID_PUBLIC_KEY` and `NEXT_PUBLIC_VAPID_PUBLIC_KEY`.
+
+## Phase 1 demo checklist
+
+Invites, roles, and realtime chat. Matches the build prompt's Phase 1 gate.
+
+1. **Couple sign-in + wedding creation** — visit `/login`, enter an email,
+   follow the magic link (locally: check Mailpit at
+   http://127.0.0.1:54324). A brand-new user lands on
+   `/onboarding/wedding`; fill it in and you're the founding admin at `/home`.
+2. **Invite someone** — More → Invite someone (admin-only). Pick a role
+   preset, adjust chats/schedule, create the invite, copy the link.
+3. **Join** — open the link in a private/incognito window (or another
+   device). Walk through welcome → quick setup → what you get → stay in the
+   loop → Join. You land on `/home` as a new member, signed in anonymously,
+   already in the right channels.
+4. **Role-scoped access** — as the admin, confirm People lists everyone with
+   their real role titles; confirm the new member shows up immediately.
+5. **Realtime chat** — open the same channel as both the admin and the new
+   member (two windows). Send a message from one; it appears in the other
+   within a second with no reload. Send your own message and confirm it's
+   right-aligned in the accent color.
+6. **Permission refusal, proven** — run `npx supabase test db`. The
+   `01_cross_team_rls` suite creates a Bridesmaid and a Groomsman against the
+   same wedding and proves, by calling the tables directly (not through the
+   UI), that the Groomsman cannot read a Bridesmaids-only channel message or
+   announcement, and that only an admin — not even the member who suggested
+   it — can change a song's must-play/do-not-play status.
+7. **Mute respected** — mute a channel as the new member, have the admin
+   send a message there, confirm `/api/push/notify` reports it as
+   `sent + failed = 0` (no subscription attempted) for the muted member.
 
 ## Deploying
 

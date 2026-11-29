@@ -882,6 +882,50 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      create_invite: {
+        Args: {
+          p_channel_ids: string[];
+          p_expires_days?: number;
+          p_invitee_name: string;
+          p_is_admin?: boolean;
+          p_is_music_master?: boolean;
+          p_role_title: string;
+          p_team_ids: string[];
+        };
+        Returns: {
+          id: string;
+          token: string;
+        }[];
+      };
+      create_wedding_with_admin: {
+        Args: {
+          p_couple_names: string;
+          p_date: string;
+          p_display_name: string;
+          p_name: string;
+          p_timezone: string;
+          p_venue_name: string;
+        };
+        Returns: string;
+      };
+      get_invite_preview: {
+        Args: { p_token: string };
+        Returns: {
+          channel_names: string[];
+          couple_names: string;
+          event_count: number;
+          is_admin: boolean;
+          is_music_master: boolean;
+          reason: string;
+          role_title: string;
+          theme_accent: string;
+          theme_background: string;
+          valid: boolean;
+          venue_name: string;
+          wedding_date: string;
+          wedding_name: string;
+        }[];
+      };
       is_admin_for: { Args: { p_wedding_id: string }; Returns: boolean };
       is_announcement_visible: { Args: { p_announcement_id: string }; Returns: boolean };
       is_event_visible: { Args: { p_event_id: string }; Returns: boolean };
@@ -890,6 +934,14 @@ export type Database = {
       is_member_of_wedding: { Args: { p_wedding_id: string }; Returns: boolean };
       is_music_master_for: { Args: { p_wedding_id: string }; Returns: boolean };
       member_id_for: { Args: { p_wedding_id: string }; Returns: string };
+      redeem_invite: {
+        Args: { p_display_name: string; p_phone?: string; p_token: string };
+        Returns: {
+          member_id: string;
+          wedding_id: string;
+        }[];
+      };
+      revoke_invite: { Args: { p_invite_id: string }; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;
