@@ -90,8 +90,9 @@ export function InviteSomeone() {
     <div className="pb-8">
       <BackHeader title="Invite someone" />
       <div className="px-5">
-        <label className="text-sm font-medium mb-2 block">Their name</label>
+        <label htmlFor="invitee-name" className="text-sm font-medium mb-2 block">Their name</label>
         <input
+          id="invitee-name"
           className="w-full h-[52px] rounded-card border border-line-strong px-4 mb-6"
           value={inviteeName}
           onChange={(e) => setInviteeName(e.target.value)}
@@ -107,10 +108,11 @@ export function InviteSomeone() {
           ))}
         </div>
 
-        <label className="text-sm font-medium mb-2 block">
+        <label htmlFor="invitee-role-title" className="text-sm font-medium mb-2 block">
           Role title (shown on the People list. Rename it for helpers, e.g. Emcee)
         </label>
         <input
+          id="invitee-role-title"
           className="w-full h-[52px] rounded-card border border-line-strong px-4 mb-6"
           value={roleTitle}
           onChange={(e) => setRoleTitle(e.target.value)}

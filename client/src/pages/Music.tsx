@@ -125,14 +125,16 @@ function SuggestSongSheet({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="font-semibold mb-4">Suggest a song</h2>
-        <label className="text-sm font-medium mb-2 block">Title</label>
+        <label htmlFor="song-title" className="text-sm font-medium mb-2 block">Title</label>
         <input
+          id="song-title"
           className="w-full h-[52px] rounded-card border border-line-strong px-4 mb-4"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
-        <label className="text-sm font-medium mb-2 block">Artist</label>
+        <label htmlFor="song-artist" className="text-sm font-medium mb-2 block">Artist</label>
         <input
+          id="song-artist"
           className="w-full h-[52px] rounded-card border border-line-strong px-4 mb-6"
           value={artist}
           onChange={(e) => setArtist(e.target.value)}

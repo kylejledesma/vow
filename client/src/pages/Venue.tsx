@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, ApiError } from '../api/client';
+import { api } from '../api/client';
 import { useMe } from '../hooks/useMe';
 import { BackHeader, LoadingState, ErrorState, EmptyState, PrimaryButton } from '../components/Common';
 import type { VenueData, VenuePin, Person } from '../types';
@@ -42,7 +42,7 @@ export function Venue() {
     setUploading(true);
     setUploadError(null);
     try {
-      let original = file;
+      const original = file;
       let rendered: Blob;
       if (file.type === 'application/pdf') {
         rendered = await renderFirstPdfPageToPng(file);
@@ -292,20 +292,23 @@ function VenueEditor({
 
         {activePin && (
           <div className="bg-surface border border-line rounded-card p-4">
-            <label className="text-sm font-medium mb-2 block">Name</label>
+            <label htmlFor="pin-name" className="text-sm font-medium mb-2 block">Name</label>
             <input
+              id="pin-name"
               className="w-full h-[48px] rounded-card border border-line-strong px-3 mb-3"
               value={activePin.name}
               onChange={(e) => updatePin(activePin.id, { name: e.target.value })}
             />
-            <label className="text-sm font-medium mb-2 block">Note</label>
+            <label htmlFor="pin-note" className="text-sm font-medium mb-2 block">Note</label>
             <input
+              id="pin-note"
               className="w-full h-[48px] rounded-card border border-line-strong px-3 mb-3"
               value={activePin.note}
               onChange={(e) => updatePin(activePin.id, { note: e.target.value })}
             />
-            <label className="text-sm font-medium mb-2 block">Person in charge</label>
+            <label htmlFor="pin-lead" className="text-sm font-medium mb-2 block">Person in charge</label>
             <select
+              id="pin-lead"
               className="w-full h-[48px] rounded-card border border-line-strong px-3 mb-4"
               value={activePin.leadMemberId ?? ''}
               onChange={(e) => updatePin(activePin.id, { leadMemberId: e.target.value || null })}

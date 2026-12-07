@@ -93,7 +93,10 @@ export function ensureAccentContrast(hex: string): { accent: string; ratio: numb
   let ratio = contrastWithWhite(hex);
   if (ratio >= 4.5) return { accent: hex.toUpperCase(), ratio, darkened: false };
   const [r, g, b] = hexToRgb(hex);
-  let [h, s, l] = rgbToHsl(r, g, b);
+  const hsl = rgbToHsl(r, g, b);
+  const h = hsl[0];
+  const s = hsl[1];
+  let l = hsl[2];
   let darkened = false;
   for (let i = 0; i < 40 && ratio < 4.5 && l > 0; i++) {
     l = Math.max(0, l - 0.02);

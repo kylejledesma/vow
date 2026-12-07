@@ -98,20 +98,22 @@ function AssignTaskSheet({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="font-semibold mb-4">Assign task</h2>
-        <label className="text-sm font-medium mb-2 block">Title</label>
+        <label htmlFor="task-title" className="text-sm font-medium mb-2 block">Title</label>
         <input
+          id="task-title"
           className="w-full h-[52px] rounded-card border border-line-strong px-4 mb-4"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
-        <label className="text-sm font-medium mb-2 block">Due date (optional)</label>
+        <label htmlFor="task-due" className="text-sm font-medium mb-2 block">Due date (optional)</label>
         <input
+          id="task-due"
           type="date"
           className="w-full h-[52px] rounded-card border border-line-strong px-4 mb-4"
           value={dueDate}
           onChange={(e) => setDueDate(e.target.value)}
         />
-        <label className="text-sm font-medium mb-2 block">Assignee</label>
+        <p className="text-sm font-medium mb-2">Assignee</p>
         <div className="flex flex-wrap gap-2 mb-6">
           {people.data?.map((p) => (
             <Chip key={p.id} selected={assigneeId === p.id} onClick={() => setAssigneeId(p.id)}>

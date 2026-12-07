@@ -25,16 +25,19 @@ export function registerSocketHandlers(io: Server) {
     next();
   });
 
-  io.on('connection', async (socket: Socket) => {
+  io.on('connection', (socket: Socket) => {
     const member = socket.data.member;
-    await joinRooms(socket, member.id);
-
+    // Register listeners before awaiting room joins: Socket.IO drops any
+    // event a client sends before its handler exists, so a client that emits
+    // right after connecting could otherwise race ahead of this setup.
+    const joined = joinRooms(socket, member.id);
     socket.on('message:send', async (payload, ack) => {
       try {
         const { channelId, body, clientId } = payload ?? {};
         if (!channelId || !body || !clientId) {
           return ack?.({ ok: false, error: 'Invalid message' });
         }
+        await joined;
         const channelMembers = await prisma.channelMember.findMany({ where: { channelId } });
         const memberIds = channelMembers.map((m) => m.memberId);
         if (
@@ -70,6 +73,7 @@ export function registerSocketHandlers(io: Server) {
     socket.on('channel:read', async (payload) => {
       const { channelId, upTo } = payload ?? {};
       if (!channelId || !upTo) return;
+      await joined;
       const membership = await prisma.channelMember.findUnique({
         where: { channelId_memberId: { channelId, memberId: member.id } },
       });

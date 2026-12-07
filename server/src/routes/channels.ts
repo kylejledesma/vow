@@ -12,7 +12,7 @@ import { validateBody } from '../middleware/validate.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 import { canReadChannel, canPostToChannel } from '../policy/index.js';
 import { toPolicyMember } from '../lib/policyContext.js';
-import { notFound, forbidden } from '../lib/httpErrors.js';
+import { notFound } from '../lib/httpErrors.js';
 import { getIo } from '../realtime/io.js';
 import { rejoinRoomsForMember } from '../realtime/sockets.js';
 
@@ -164,7 +164,7 @@ channelsRouter.post(
   const pc = await loadPolicyChannel(req.params.id, req.member!.weddingId);
   if (!pc) return notFound(res);
   const pm = await toPolicyMember(req.member!);
-  if (!canPostToChannel(pm, { id: pc.channel.id, memberIds: pc.memberIds })) return forbidden(res);
+  if (!canPostToChannel(pm, { id: pc.channel.id, memberIds: pc.memberIds })) return notFound(res);
 
   const message = await prisma.message.upsert({
     where: { channelId_clientId: { channelId: pc.channel.id, clientId: req.body.clientId } },

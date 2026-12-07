@@ -93,8 +93,9 @@ export function AddEvent() {
         <div className="w-[44px]" />
       </div>
 
-      <label className="text-sm font-medium mb-2 block">Event</label>
+      <label htmlFor="event-title" className="text-sm font-medium mb-2 block">Event</label>
       <input
+        id="event-title"
         className="w-full h-[52px] rounded-card border border-line-strong px-4 mb-5"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
@@ -103,8 +104,9 @@ export function AddEvent() {
 
       <div className="flex gap-3 mb-5">
         <div className="flex-1">
-          <label className="text-sm font-medium mb-2 block">Day</label>
+          <label htmlFor="event-day" className="text-sm font-medium mb-2 block">Day</label>
           <input
+            id="event-day"
             type="date"
             className="w-full h-[52px] rounded-card border border-line-strong px-4"
             value={day}
@@ -112,8 +114,9 @@ export function AddEvent() {
           />
         </div>
         <div className="flex-1">
-          <label className="text-sm font-medium mb-2 block">Time</label>
+          <label htmlFor="event-time" className="text-sm font-medium mb-2 block">Time</label>
           <input
+            id="event-time"
             className="w-full h-[52px] rounded-card border border-line-strong px-4"
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
@@ -122,16 +125,18 @@ export function AddEvent() {
         </div>
       </div>
 
-      <label className="text-sm font-medium mb-2 block">Place</label>
+      <label htmlFor="event-place" className="text-sm font-medium mb-2 block">Place</label>
       <input
+        id="event-place"
         className="w-full h-[52px] rounded-card border border-line-strong px-4 mb-5"
         value={place}
         onChange={(e) => setPlace(e.target.value)}
         placeholder="North lot"
       />
 
-      <label className="text-sm font-medium mb-2 block">Person in charge</label>
+      <label htmlFor="event-lead" className="text-sm font-medium mb-2 block">Person in charge</label>
       <input
+        id="event-lead"
         className="w-full h-[52px] rounded-card border border-line-strong px-4 mb-6"
         value={leadName}
         onChange={(e) => setLeadName(e.target.value)}

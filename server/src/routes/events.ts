@@ -3,7 +3,7 @@ import { CreateEventSchema, UpdateEventSchema, parseTimeToMinutes } from '@party
 import { prisma } from '../db.js';
 import { requireMember, requireAdmin } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
-import { canReadEvent, canManageSchedule } from '../policy/index.js';
+import { canReadEvent } from '../policy/index.js';
 import { toPolicyMember } from '../lib/policyContext.js';
 import { notFound, forbidden, badRequest } from '../lib/httpErrors.js';
 import { getIo } from '../realtime/io.js';
@@ -99,7 +99,14 @@ eventsRouter.post('/events', requireAdmin, validateBody(CreateEventSchema), asyn
   });
 
   getIo()?.to('wedding').emit('event:changed', { id: event.id });
-  await notifyAffected(req.member!.weddingId, req.body.visibleToAll, req.body.teamIds, event.title, 'added');
+  await notifyAffected(
+    req.member!.weddingId,
+    req.member!.id,
+    req.body.visibleToAll,
+    req.body.teamIds,
+    event.title,
+    'added',
+  );
   res.status(201).json(await serialize(event));
 });
 
@@ -126,10 +133,12 @@ eventsRouter.patch('/events/:id', requireAdmin, validateBody(UpdateEventSchema),
     }
   });
   getIo()?.to('wedding').emit('event:changed', { id: event.id });
+  const notifyTeamIds = teamIds ?? (await prisma.eventTeam.findMany({ where: { eventId: event.id } })).map((t) => t.teamId);
   await notifyAffected(
     req.member!.weddingId,
+    req.member!.id,
     req.body.visibleToAll ?? event.visibleToAll,
-    teamIds ?? [],
+    notifyTeamIds,
     req.body.title ?? event.title,
     'moved',
   );
@@ -141,13 +150,16 @@ eventsRouter.delete('/events/:id', requireAdmin, async (req, res) => {
     where: { id: req.params.id, weddingId: req.member!.weddingId },
   });
   if (!event) return notFound(res);
+  const teamIds = (await prisma.eventTeam.findMany({ where: { eventId: event.id } })).map((t) => t.teamId);
   await prisma.event.delete({ where: { id: event.id } });
   getIo()?.to('wedding').emit('event:changed', { id: event.id });
+  await notifyAffected(req.member!.weddingId, req.member!.id, event.visibleToAll, teamIds, event.title, 'removed');
   res.status(204).end();
 });
 
 async function notifyAffected(
   weddingId: string,
+  actorId: string,
   visibleToAll: boolean,
   teamIds: string[],
   title: string,
@@ -156,6 +168,7 @@ async function notifyAffected(
   const recipients = await prisma.member.findMany({
     where: {
       weddingId,
+      id: { not: actorId },
       notifScheduleChanges: true,
       ...(visibleToAll ? {} : { teamMemberships: { some: { teamId: { in: teamIds } } } }),
     },

@@ -4,7 +4,7 @@ import { prisma } from '../db.js';
 import { requireMember, requireAdmin } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { canTouchTask, canSetTaskDoneOnly } from '../policy/index.js';
-import { notFound, forbidden, badRequest } from '../lib/httpErrors.js';
+import { notFound, forbidden } from '../lib/httpErrors.js';
 import { getIo } from '../realtime/io.js';
 import { pushAdapter } from '../adapters/push.js';
 
@@ -42,7 +42,7 @@ tasksRouter.post('/tasks', requireAdmin, validateBody(CreateTaskSchema), async (
   });
   getIo()?.to('wedding').emit('task:changed', { id: task.id });
   const assignee = await prisma.member.findUnique({ where: { id: task.assigneeId } });
-  if (assignee?.notifTaskAssignments) {
+  if (assignee && assignee.id !== req.member!.id && assignee.notifTaskAssignments) {
     await pushAdapter.sendToMember(assignee.id, {
       title: 'New task assigned',
       body: task.title,
