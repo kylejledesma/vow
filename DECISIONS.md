@@ -1,0 +1,7 @@
+# Decisions
+
+One line per judgment call, in the order made.
+
+- Used `concurrently` to run server and client together in `npm run dev` for reliable cross-platform behavior (plain `&` is not portable to Windows shells).
+- The initial Prisma migration was generated offline with `prisma migrate diff --from-empty --to-schema-datamodel` (committed under `server/prisma/migrations/`) because this sandbox could not reach a live database when it was authored.
+- This sandbox's Docker Desktop was reachable (after starting it manually) and Postgres ran fine, but the Windows-host-to-container forwarded port corrupts the Postgres wire protocol in this VM: connections from inside the Docker network (container-to-container) succeed immediately with the same credentials, while both Prisma's engine and a plain `pg` client fail differently (one sees the wrong database name, the other a rejected password) when connecting from the Windows host through the forwarded port. This reproduces identically with default auth and with `trust` auth, which rules out a credentials or schema problem. It is a property of this sandbox's virtualized networking, not the application code. As a result, `db:migrate`, `db:seed`, the Supertest suite and the Playwright e2e suite could not be executed in this session. They are written and should run normally with `npm run db:up && npm run db:migrate && npm run db:seed && npm test && npm run e2e` on a normal machine with Docker Desktop.

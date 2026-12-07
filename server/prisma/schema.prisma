@@ -1,0 +1,343 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Wedding {
+  id          String   @id @default(uuid())
+  name        String
+  coupleNames String
+  date        String // YYYY-MM-DD, wedding-local calendar date
+  venueName   String
+  timezone    String
+  themeAccent String   @default("#2F5D50")
+  themeBg     String   @default("#FAF8F5")
+  themePaletteKey String @default("sage")
+  createdAt   DateTime @default(now())
+
+  members       Member[]
+  teams         Team[]
+  channels      Channel[]
+  announcements Announcement[]
+  events        Event[]
+  tasks         Task[]
+  songs         Song[]
+  venues        Venue[]
+  invites       Invite[]
+  auditLogs     AuditLog[]
+
+  @@map("weddings")
+}
+
+model Member {
+  id            String   @id @default(uuid())
+  weddingId     String
+  wedding       Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  email         String?
+  phone         String?
+  displayName   String
+  roleTitle     String
+  inChargeOf    String?
+  isAdmin       Boolean  @default(false)
+  isMusicMaster Boolean  @default(false)
+  notifChatMessages    Boolean @default(true)
+  notifAnnouncements   Boolean @default(true)
+  notifScheduleChanges Boolean @default(true)
+  notifTaskAssignments Boolean @default(true)
+  createdAt     DateTime @default(now())
+
+  teamMemberships    TeamMember[]
+  channelMemberships ChannelMember[]
+  messages           Message[]
+  announcementsAuthored Announcement[] @relation("AnnouncementAuthor")
+  eventsLed          Event[]         @relation("EventLead")
+  tasksAssigned      Task[]          @relation("TaskAssignee")
+  tasksCreated       Task[]          @relation("TaskCreator")
+  songsSuggested     Song[]          @relation("SongSuggester")
+  pinsLed            VenuePin[]      @relation("PinLead")
+  invitesAccepted    Invite[]        @relation("InviteAccepted")
+  sessions           Session[]
+  recoveryCodes      RecoveryCode[]
+  pushSubscriptions  PushSubscription[]
+
+  @@index([weddingId])
+  @@map("members")
+}
+
+model Team {
+  id        String   @id @default(uuid())
+  weddingId String
+  wedding   Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime @default(now())
+
+  members       TeamMember[]
+  announcements AnnouncementTeam[]
+  events        EventTeam[]
+
+  @@index([weddingId])
+  @@map("teams")
+}
+
+model TeamMember {
+  teamId   String
+  team     Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  memberId String
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, memberId])
+  @@index([memberId])
+  @@map("team_members")
+}
+
+model Channel {
+  id        String   @id @default(uuid())
+  weddingId String
+  wedding   Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  name      String
+  kind      String // "all" | "team" | "custom"
+  createdAt DateTime @default(now())
+
+  members  ChannelMember[]
+  messages Message[]
+
+  @@index([weddingId])
+  @@map("channels")
+}
+
+model ChannelMember {
+  channelId  String
+  channel    Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  memberId   String
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  muted      Boolean  @default(false)
+  lastReadAt DateTime @default(now())
+
+  @@id([channelId, memberId])
+  @@index([memberId])
+  @@map("channel_members")
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  channelId String
+  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  body      String
+  clientId  String
+  createdAt DateTime @default(now())
+
+  @@unique([channelId, clientId])
+  @@index([channelId, createdAt])
+  @@map("messages")
+}
+
+model Announcement {
+  id        String   @id @default(uuid())
+  weddingId String
+  wedding   Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  authorId  String
+  author    Member   @relation("AnnouncementAuthor", fields: [authorId], references: [id])
+  pinned    Boolean  @default(false)
+  notify    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  teams AnnouncementTeam[]
+
+  @@index([weddingId])
+  @@map("announcements")
+}
+
+model AnnouncementTeam {
+  announcementId String
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  teamId         String
+  team           Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([announcementId, teamId])
+  @@index([teamId])
+  @@map("announcement_teams")
+}
+
+model Event {
+  id            String   @id @default(uuid())
+  weddingId     String
+  wedding       Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  day           String // YYYY-MM-DD
+  startMinutes  Int // minutes since midnight, wedding-local, no tz conversion
+  startTime     String // original display string, e.g. "3:30 PM"
+  title         String
+  place         String   @default("")
+  leadName      String   @default("")
+  leadMemberId  String?
+  lead          Member?  @relation("EventLead", fields: [leadMemberId], references: [id])
+  visibleToAll  Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  teams EventTeam[]
+
+  @@index([weddingId, day, startMinutes])
+  @@map("events")
+}
+
+model EventTeam {
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  teamId  String
+  team    Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, teamId])
+  @@index([teamId])
+  @@map("event_teams")
+}
+
+model Task {
+  id         String    @id @default(uuid())
+  weddingId  String
+  wedding    Wedding   @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  title      String
+  dueDate    String?
+  assigneeId String
+  assignee   Member    @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  done       Boolean   @default(false)
+  doneAt     DateTime?
+  createdById String
+  createdBy  Member    @relation("TaskCreator", fields: [createdById], references: [id])
+  createdAt  DateTime  @default(now())
+
+  @@index([weddingId])
+  @@index([assigneeId])
+  @@map("tasks")
+}
+
+model Song {
+  id           String   @id @default(uuid())
+  weddingId    String
+  wedding      Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  title        String
+  artist       String   @default("")
+  suggestedById String
+  suggestedBy  Member   @relation("SongSuggester", fields: [suggestedById], references: [id])
+  status       String   @default("request") // request | must | dnp
+  createdAt    DateTime @default(now())
+
+  @@index([weddingId])
+  @@map("songs")
+}
+
+model Venue {
+  id               String   @id @default(uuid())
+  weddingId        String
+  wedding          Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  name             String
+  sourceFilePath   String
+  renderedImagePath String
+  vectorSvg        String?
+  vectorSvgAccepted Boolean @default(false)
+  createdAt        DateTime @default(now())
+
+  pins VenuePin[]
+
+  @@index([weddingId])
+  @@map("venues")
+}
+
+model VenuePin {
+  id           String  @id @default(uuid())
+  venueId      String
+  venue        Venue   @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  number       Int
+  x            Float
+  y            Float
+  name         String
+  note         String  @default("")
+  leadMemberId String?
+  lead         Member? @relation("PinLead", fields: [leadMemberId], references: [id])
+
+  @@index([venueId])
+  @@map("venue_pins")
+}
+
+model Invite {
+  id              String    @id @default(uuid())
+  weddingId       String
+  wedding         Wedding   @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  tokenHash       String    @unique
+  inviteeName     String
+  roleTitle       String
+  presetChannelIds String[] @default([])
+  presetTeamIds    String[] @default([])
+  isMusicMaster   Boolean   @default(false)
+  isAdmin         Boolean   @default(false)
+  expiresAt       DateTime
+  acceptedMemberId String?
+  acceptedMember  Member?   @relation("InviteAccepted", fields: [acceptedMemberId], references: [id])
+  revokedAt       DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([weddingId])
+  @@map("invites")
+}
+
+model Session {
+  id         String   @id @default(uuid())
+  memberId   String
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  tokenHash  String   @unique
+  deviceLabel String?
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([memberId])
+  @@map("sessions")
+}
+
+model RecoveryCode {
+  id         String    @id @default(uuid())
+  memberId   String
+  member     Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  channel    String // "email" | "sms"
+  codeHash   String
+  expiresAt  DateTime
+  usedAt     DateTime?
+  attempts   Int       @default(0)
+  createdAt  DateTime  @default(now())
+
+  @@index([memberId])
+  @@map("recovery_codes")
+}
+
+model PushSubscription {
+  id        String   @id @default(uuid())
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([memberId])
+  @@map("push_subscriptions")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  weddingId String
+  wedding   Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  actor     String
+  action    String
+  target    String?
+  at        DateTime @default(now())
+
+  @@index([weddingId])
+  @@map("audit_log")
+}
