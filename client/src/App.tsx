@@ -63,7 +63,7 @@ function SignedInApp() {
 
   return (
     <div className="app-shell">
-      <div className="flex-1 min-h-0 pb-2 flex flex-col">
+      <div className="flex-1 min-h-0 flex flex-col">
         <Routes>
           <Route path="/" element={<Navigate to="/home" replace />} />
           <Route path="/home" element={<Home />} />
