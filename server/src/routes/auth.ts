@@ -57,42 +57,58 @@ authRouter.post(
     }
 
     try {
-      const member = await prisma.$transaction(async (tx) => {
-        const invite = await tx.invite.findUnique({ where: { tokenHash } });
-        if (!invite) throw new RouteNotFound('This invite link is not valid');
-        if (invite.revokedAt || invite.acceptedMemberId || invite.expiresAt < new Date()) {
-          throw new RouteNotFound('This invite link is no longer active');
-        }
-        const created = await tx.member.create({
-          data: {
-            weddingId: invite.weddingId,
-            displayName: req.body.displayName,
-            phone: req.body.phone || null,
-            roleTitle: invite.roleTitle,
-            isAdmin: invite.isAdmin,
-            isMusicMaster: invite.isMusicMaster,
-          },
-        });
-        for (const teamId of invite.presetTeamIds) {
-          await tx.teamMember.create({ data: { teamId, memberId: created.id } });
-        }
-        for (const channelId of invite.presetChannelIds) {
-          await tx.channelMember.create({ data: { channelId, memberId: created.id } });
-        }
-        await tx.invite.update({
-          where: { id: invite.id },
-          data: { acceptedMemberId: created.id },
-        });
-        return created;
-      });
+      const member = await prisma.$transaction(
+        async (tx) => {
+          const invite = await tx.invite.findUnique({ where: { tokenHash } });
+          if (!invite) throw new RouteNotFound('This invite link is not valid');
+          if (invite.revokedAt || invite.acceptedMemberId || invite.expiresAt < new Date()) {
+            throw new RouteNotFound('This invite link is no longer active');
+          }
+          const created = await tx.member.create({
+            data: {
+              weddingId: invite.weddingId,
+              displayName: req.body.displayName,
+              phone: req.body.phone || null,
+              roleTitle: invite.roleTitle,
+              isAdmin: invite.isAdmin,
+              isMusicMaster: invite.isMusicMaster,
+            },
+          });
+          for (const teamId of invite.presetTeamIds) {
+            await tx.teamMember.create({ data: { teamId, memberId: created.id } });
+          }
+          for (const channelId of invite.presetChannelIds) {
+            await tx.channelMember.create({ data: { channelId, memberId: created.id } });
+          }
+          // Serializable isolation means a second concurrent join on the same invite
+          // aborts here with a serialization failure rather than silently succeeding,
+          // so a double tap can never create two members.
+          await tx.invite.update({
+            where: { id: invite.id },
+            data: { acceptedMemberId: created.id },
+          });
+          return created;
+        },
+        { isolationLevel: 'Serializable' },
+      );
       await createSession(res, member.id);
       res.status(201).json({ memberId: member.id });
     } catch (err) {
       if (err instanceof RouteNotFound) return notFound(res, err.message);
+      if (isSerializationFailure(err)) return notFound(res, 'This invite link is no longer active');
       throw err;
     }
   },
 );
+
+function isSerializationFailure(err: unknown): boolean {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'code' in err &&
+    ((err as { code?: string }).code === 'P2034' || (err as { code?: string }).code === '40001')
+  );
+}
 
 class RouteNotFound extends Error {}
 
