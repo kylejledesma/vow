@@ -22,7 +22,10 @@ body,
 }
 
 body {
-  background: var(--bg);
+  /* Distinct from --bg (the app frame's own background) so the mobile-width
+     app frame reads as an intentional centered column, not an unresponsive
+     page, once the viewport is wider than the frame's 480px max-width. */
+  background: #e4e0d8;
   color: var(--ink);
   font-family: 'Inter', sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -40,6 +43,12 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
+}
+
+@media (min-width: 481px) {
+  .app-shell {
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+  }
 }
 
 .safe-bottom {

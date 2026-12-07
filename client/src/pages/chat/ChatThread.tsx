@@ -105,7 +105,7 @@ export function ChatThread() {
   const history = [...(messagesQuery.data?.messages ?? [])].reverse();
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col h-full">
       <BackHeader title={channel?.name ?? ''} />
       {channel && <p className="px-5 -mt-2 mb-2 text-sm text-muted">{channel.memberCount} people</p>}
 
