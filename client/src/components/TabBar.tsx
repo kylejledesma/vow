@@ -11,7 +11,7 @@ const tabs = [
 export function TabBar({ unreadTotal = 0 }: { unreadTotal?: number }) {
   return (
     <nav
-      className="sticky bottom-0 left-0 right-0 bg-surface border-t border-line flex safe-bottom z-20"
+      className="sticky bottom-0 left-0 right-0 bg-surface border-t border-line flex pb-[var(--safe-bottom)] z-20"
       aria-label="Primary"
     >
       {tabs.map((t) => (

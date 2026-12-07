@@ -132,7 +132,7 @@ export function ChatThread() {
           e.preventDefault();
           send();
         }}
-        className="flex items-center gap-2 p-4 border-t border-line bg-surface safe-bottom"
+        className="flex items-center gap-2 px-4 pt-4 pb-[calc(1rem+var(--safe-bottom))] border-t border-line bg-surface"
       >
         <input
           className="flex-1 h-[48px] rounded-pill border border-line-strong px-4"

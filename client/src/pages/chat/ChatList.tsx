@@ -91,7 +91,7 @@ function NewChannelSheet({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black/30 flex items-end z-40" onClick={onClose}>
       <div
-        className="bg-bg w-full max-w-[480px] mx-auto rounded-t-2xl p-5 safe-bottom max-h-[80vh] overflow-y-auto"
+        className="bg-bg w-full max-w-[480px] mx-auto rounded-t-2xl px-5 pt-5 pb-[calc(1.25rem+var(--safe-bottom))] max-h-[80vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="font-semibold mb-4">New channel</h2>

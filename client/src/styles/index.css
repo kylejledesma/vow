@@ -13,6 +13,12 @@
   --segment: #efebe4;
   --accent: #2f5d50;
   --accent-tint: rgba(47, 93, 80, 0.12);
+  /* The home-indicator safe area on notched devices, 0 elsewhere. Add this to
+     an element's own bottom padding with calc() rather than using the
+     .safe-bottom class alongside a padding utility: both would set
+     padding-bottom on the same element, and whichever rule is later in the
+     stylesheet wins outright instead of the two combining. */
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 html,
@@ -39,6 +45,7 @@ body {
   max-width: 480px;
   margin: 0 auto;
   min-height: 100vh;
+  height: 100dvh;
   background: var(--bg);
   position: relative;
   display: flex;
@@ -49,10 +56,6 @@ body {
   .app-shell {
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
   }
-}
-
-.safe-bottom {
-  padding-bottom: env(safe-area-inset-bottom);
 }
 
 * {
