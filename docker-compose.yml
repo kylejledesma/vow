@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_USER: party
       POSTGRES_PASSWORD: party
-      POSTGRES_DB: party_of_honor
+      POSTGRES_DB: vow
     ports:
       - '5432:5432'
     volumes:

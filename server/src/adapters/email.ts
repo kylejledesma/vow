@@ -20,7 +20,7 @@ class ResendEmailAdapter implements EmailAdapter {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Party of Honor <onboarding@resend.dev>',
+        from: 'Vow <onboarding@resend.dev>',
         to,
         subject: 'Your recovery code',
         text: `Your recovery code is ${code}. It expires in 10 minutes.`,

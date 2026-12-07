@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { APP_NAME } from '@party/shared';
 import { api } from '../api/client';
 import { PrimaryButton } from '../components/Common';
 
@@ -36,7 +37,7 @@ export function Landing() {
 
   return (
     <div className="flex flex-col min-h-screen px-6 py-16">
-      <h1 className="font-display text-[42px] leading-tight mb-2">Party of Honor</h1>
+      <h1 className="font-display text-[42px] leading-tight mb-2">{APP_NAME}</h1>
       <p className="text-muted mb-10">
         The hub for a wedding party. You need an invite link to join, or sign back in below if
         you've already joined.

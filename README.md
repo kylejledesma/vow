@@ -1,4 +1,4 @@
-# Party of Honor
+# Vow
 
 A mobile-first PWA that is the single coordination hub for a wedding party: native group chat, a role-filtered schedule, announcements, tasks, contacts, a venue floor plan and a wedding playlist — all enforced server-side so each person sees only their own slice.
 

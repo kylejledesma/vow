@@ -28,5 +28,5 @@ setIo(io);
 registerSocketHandlers(io);
 
 server.listen(config.port, () => {
-  logger.info(`Party of Honor server listening on port ${config.port}`);
+  logger.info(`Vow server listening on port ${config.port}`);
 });

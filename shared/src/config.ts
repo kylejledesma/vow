@@ -1,4 +1,4 @@
-export const APP_NAME = 'Party of Honor';
+export const APP_NAME = 'Vow';
 
 export interface PalettePreset {
   key: string;

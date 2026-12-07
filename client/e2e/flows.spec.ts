@@ -7,7 +7,7 @@ async function loginAs(context: BrowserContext, persona: string): Promise<Page> 
   return page;
 }
 
-test.describe('Party of Honor end-to-end flows', () => {
+test.describe('Vow end-to-end flows', () => {
   test('join by invite link and finish onboarding as the Maid of Honor', async ({ browser }) => {
     const adminContext = await browser.newContext();
     const admin = await loginAs(adminContext, 'alex');

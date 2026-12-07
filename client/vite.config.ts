@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon-192.png', 'icons/icon-512.png'],
       manifest: {
-        name: 'Party of Honor',
-        short_name: 'Party of Honor',
+        name: 'Vow',
+        short_name: 'Vow',
         description: 'The single coordination hub for a wedding party.',
         theme_color: '#2F5D50',
         background_color: '#FAF8F5',
